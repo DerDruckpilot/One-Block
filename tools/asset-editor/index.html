@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One Block Asset & Animation Editor</title>
+    <link rel="stylesheet" href="./asset-editor.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">One Block Debug Tool</p>
+        <h1>Asset Editor</h1>
+      </div>
+      <nav aria-label="Tool Navigation">
+        <a href="../">Tools</a>
+        <a href="../../">Spiel</a>
+      </nav>
+    </header>
+
+    <main class="editor-shell">
+      <section class="toolbar panel" aria-label="Toolbar">
+        <label class="file-button">
+          PNG hochladen
+          <input id="file-input" type="file" accept="image/png" multiple />
+        </label>
+        <button id="remove-white-button" type="button">White BG entfernen</button>
+        <button id="reset-layer-button" type="button">Layer zuruecksetzen</button>
+        <button id="convert-button" type="button">Bild zu Pixelgrafik</button>
+        <button id="export-frame-button" type="button">Frame PNG</button>
+        <button id="export-sheet-button" type="button">Spritesheet</button>
+        <button id="export-json-button" type="button">Projekt JSON</button>
+        <label class="file-button ghost">
+          JSON importieren
+          <input id="json-input" type="file" accept="application/json,.json" />
+        </label>
+        <button id="save-local-button" type="button">Lokal speichern</button>
+        <button id="load-local-button" type="button">Lokal laden</button>
+        <button id="reset-project-button" type="button" class="danger">Zuruecksetzen</button>
+      </section>
+
+      <aside class="layers panel" aria-label="Layerliste">
+        <div class="panel-head">
+          <h2>Layer</h2>
+          <button id="duplicate-layer-button" type="button">Duplizieren</button>
+        </div>
+        <div id="drop-zone" class="drop-zone">
+          PNGs hier ablegen
+        </div>
+        <div id="layer-list" class="list-stack"></div>
+      </aside>
+
+      <section class="stage panel" aria-label="Arbeitsflaeche">
+        <div class="stage-toolbar">
+          <label>
+            Canvas
+            <select id="canvas-size-select">
+              <option value="96x96">96x96</option>
+              <option value="128x128">128x128</option>
+              <option value="192x192" selected>192x192</option>
+              <option value="256x256">256x256</option>
+              <option value="custom">frei</option>
+            </select>
+          </label>
+          <label>
+            B
+            <input id="canvas-width-input" type="number" min="1" max="1024" value="192" />
+          </label>
+          <label>
+            H
+            <input id="canvas-height-input" type="number" min="1" max="1024" value="192" />
+          </label>
+          <label>
+            Zoom
+            <select id="stage-zoom-select">
+              <option value="fit" selected>Fit</option>
+              <option value="1">100%</option>
+              <option value="2">200%</option>
+              <option value="4">400%</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="grid-toggle" type="checkbox" />
+            Raster
+          </label>
+          <label class="checkbox-label">
+            <input id="onion-toggle" type="checkbox" />
+            Onion Skin
+          </label>
+          <label>
+            Onion
+            <input id="onion-opacity-input" type="range" min="0.1" max="0.8" step="0.05" value="0.32" />
+          </label>
+        </div>
+        <div id="canvas-wrap" class="canvas-wrap">
+          <canvas id="editor-canvas" width="192" height="192"></canvas>
+        </div>
+      </section>
+
+      <aside class="properties panel" aria-label="Eigenschaften">
+        <h2>Eigenschaften</h2>
+        <div id="no-selection" class="empty-note">Kein Layer ausgewaehlt.</div>
+        <form id="layer-form" class="control-grid" hidden>
+          <label>
+            Name
+            <input id="layer-name-input" type="text" />
+          </label>
+          <label>
+            X
+            <input id="layer-x-input" type="number" step="1" />
+          </label>
+          <label>
+            Y
+            <input id="layer-y-input" type="number" step="1" />
+          </label>
+          <label>
+            Scale
+            <input id="layer-scale-input" type="number" min="0.05" max="16" step="0.05" />
+          </label>
+          <label>
+            Rotation
+            <input id="layer-rotation-input" type="number" step="1" />
+          </label>
+          <label>
+            Opacity
+            <input id="layer-opacity-input" type="range" min="0" max="1" step="0.01" />
+          </label>
+          <label>
+            Anchor
+            <select id="layer-anchor-input">
+              <option value="center">Center</option>
+              <option value="bottom-center">Bottom-Center</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="layer-visible-input" type="checkbox" />
+            Sichtbar
+          </label>
+          <label class="checkbox-label">
+            <input id="layer-locked-input" type="checkbox" />
+            Gesperrt
+          </label>
+          <label class="checkbox-label">
+            <input id="layer-flip-x-input" type="checkbox" />
+            Flip H
+          </label>
+          <label class="checkbox-label">
+            <input id="layer-flip-y-input" type="checkbox" />
+            Flip V
+          </label>
+        </form>
+
+        <hr />
+
+        <h2>White BG</h2>
+        <label>
+          Toleranz
+          <input id="white-tolerance-input" type="range" min="0" max="80" value="28" />
+          <output id="white-tolerance-output">28</output>
+        </label>
+
+        <hr />
+
+        <h2>Pixel-Konverter</h2>
+        <div class="converter-grid">
+          <div>
+            <h3>Original</h3>
+            <canvas id="original-preview" width="128" height="128"></canvas>
+          </div>
+          <div>
+            <h3>Pixel</h3>
+            <canvas id="pixel-preview" width="128" height="128"></canvas>
+          </div>
+        </div>
+        <form class="control-grid">
+          <label>
+            Ziel
+            <select id="pixel-size-select">
+              <option value="32x32">32x32</option>
+              <option value="48x48">48x48</option>
+              <option value="64x64">64x64</option>
+              <option value="96x96" selected>96x96</option>
+              <option value="128x128">128x128</option>
+              <option value="custom">frei</option>
+            </select>
+          </label>
+          <label>
+            B
+            <input id="pixel-width-input" type="number" min="1" max="512" value="96" />
+          </label>
+          <label>
+            H
+            <input id="pixel-height-input" type="number" min="1" max="512" value="96" />
+          </label>
+          <label class="checkbox-label">
+            <input id="keep-aspect-input" type="checkbox" checked />
+            Seitenverhaeltnis
+          </label>
+          <label class="checkbox-label">
+            <input id="pre-white-input" type="checkbox" checked />
+            Weiss vorher transparent
+          </label>
+          <label>
+            Methode
+            <select id="sampling-input">
+              <option value="nearest">Nearest</option>
+              <option value="average" selected>Average</option>
+              <option value="dominant">Dominant</option>
+            </select>
+          </label>
+          <label>
+            Farben
+            <select id="palette-input">
+              <option value="0" selected>keine</option>
+              <option value="64">64</option>
+              <option value="32">32</option>
+              <option value="16">16</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <label>
+            Dithering
+            <select id="dither-input">
+              <option value="0" selected>aus</option>
+              <option value="0.35">leicht</option>
+              <option value="0.7">mittel</option>
+            </select>
+          </label>
+          <label>
+            Helligkeit
+            <input id="brightness-input" type="range" min="-100" max="100" value="0" />
+          </label>
+          <label>
+            Kontrast
+            <input id="contrast-input" type="range" min="-100" max="100" value="0" />
+          </label>
+          <label>
+            Saettigung
+            <input id="saturation-input" type="range" min="-100" max="100" value="0" />
+          </label>
+          <label>
+            Preview Zoom
+            <select id="pixel-zoom-input">
+              <option value="1">100%</option>
+              <option value="2" selected>200%</option>
+              <option value="4">400%</option>
+              <option value="8">800%</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="pixel-grid-input" type="checkbox" />
+            Pixelraster
+          </label>
+        </form>
+        <div class="button-row">
+          <button id="convert-preview-button" type="button">Vorschau aktualisieren</button>
+          <button id="convert-to-layer-button" type="button">Als Layer uebernehmen</button>
+          <button id="export-pixel-button" type="button">Pixel-PNG exportieren</button>
+        </div>
+
+        <hr />
+
+        <h2>Animation</h2>
+        <div class="control-grid compact">
+          <label>
+            FPS
+            <input id="fps-input" type="number" min="1" max="60" value="8" />
+          </label>
+          <label class="checkbox-label">
+            <input id="loop-input" type="checkbox" checked />
+            Loop
+          </label>
+        </div>
+        <button id="play-button" type="button">Start</button>
+        <p class="future-note">Skeleton/Bones: spaeter. JSON speichert bereits `boneId`, Pivot und Transform pro Frame.</p>
+      </aside>
+
+      <section class="timeline panel" aria-label="Frames">
+        <div class="panel-head">
+          <h2>Frames</h2>
+          <div class="button-row">
+            <button id="add-frame-button" type="button">Frame +</button>
+            <button id="duplicate-frame-button" type="button">Duplizieren</button>
+            <button id="delete-frame-button" type="button">Loeschen</button>
+          </div>
+        </div>
+        <div id="frame-list" class="frame-list"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./asset-editor.js"></script>
+  </body>
+</html>

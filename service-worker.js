@@ -1,4 +1,4 @@
-const CACHE_NAME = 'one-block-v0-5-10';
+const CACHE_NAME = 'one-block-v0-5-11';
 
 const CONNECTABLE_BARRIER_ASSET_VARIANTS = [
   'single',
@@ -47,6 +47,10 @@ const PLACEABLE_WORLD_OBJECT_ASSETS = [
 const CORE_ASSETS = [
   './',
   './index.html',
+  './tools/index.html',
+  './tools/asset-editor/index.html',
+  './tools/asset-editor/asset-editor.css',
+  './tools/asset-editor/asset-editor.js',
   './manifest.webmanifest',
   './src/styles.css',
   './src/main.js',
