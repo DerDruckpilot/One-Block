@@ -41,6 +41,26 @@ npm run check
 
 Die Tests prüfen aktuell nur, ob die Grundstruktur vorhanden ist. Das ist absichtlich einfach gehalten, damit Codex später saubere Erweiterungen darauf aufbauen kann.
 
+## Debug- und Asset-Tools
+
+Statische Browser-Tools liegen unter `tools/` und werden mit GitHub Pages ausgeliefert.
+
+| Tool | Pfad |
+|---|---|
+| One Block Asset & Animation Editor | `tools/asset-editor/` |
+
+Lokale URL bei `npm start`:
+
+```text
+http://localhost:3000/tools/asset-editor/
+```
+
+GitHub-Pages-Pfad:
+
+```text
+/One-Block/tools/asset-editor/
+```
+
 ## Aktueller Stand
 
 Dieses Repo enthält:

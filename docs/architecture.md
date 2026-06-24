@@ -29,6 +29,7 @@ Browser
 | `src/systems` | Kristall, Ressourcen, Rendering, Hintergrund |
 | `src/ui` | HUD, Menüs, Touch-UI später |
 | `assets` | Grafiken und Daten |
+| `tools` | statische Debug-/Asset-Werkzeuge für GitHub Pages |
 | `docs` | Projektentscheidungen |
 
 ## 4. Wichtige technische Regeln
@@ -79,3 +80,9 @@ Geplant:
 
 Das Projekt wird ohne Build-Artefakte deployed.  
 Der GitHub-Actions-Workflow lädt das Repository direkt als statische Seite hoch.
+
+Statische Debug-Werkzeuge sind ebenfalls direkt erreichbar. Der Asset Editor liegt unter:
+
+```text
+/One-Block/tools/asset-editor/
+```
